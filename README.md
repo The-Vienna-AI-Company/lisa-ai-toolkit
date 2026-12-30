@@ -1,109 +1,51 @@
-# LISA developer toolkit
+# LISA AI toolkit
 
-Everything you need to build an app for [LISA](https://app.lisa.aicompany.at), the AI workspace for
-car dealerships. An app gives LISA new Actions: things the assistant can look up or do in your
-system, shown to the person as cards inside the chat.
+Skills that teach your AI assistant to build apps for [LISA](https://app.lisa.aicompany.at) with
+[`@vaic/lisa-sdk`](https://www.npmjs.com/package/@vaic/lisa-sdk) and
+[`@vaic/lisa-cli`](https://www.npmjs.com/package/@vaic/lisa-cli).
 
-| Package | What it is |
-|---|---|
-| [`@vaic/lisa-sdk`](https://www.npmjs.com/package/@vaic/lisa-sdk) | the library your server and your cards use |
-| [`@vaic/lisa-cli`](https://www.npmjs.com/package/@vaic/lisa-cli) | the command `lisa`: start a project, see your cards, check and send your app |
+An app adds Actions to LISA: things its assistant can look up or do in your system, shown to the
+person as cards in the chat.
 
-Both need Node 20.12 or later. Both are MIT licensed.
+## Install
 
-## Start
-
-```sh
-mkdir my-app && cd my-app
-npm init -y
-npm install @vaic/lisa-sdk
-npm install --save-dev @vaic/lisa-cli
-npx @vaic/lisa-cli init
-```
-
-`init` asks for the app's code and name and writes a working project: one Action, its card, a
-server and sample data.
-
-See your cards the way LISA shows them. This runs on your machine only and never calls LISA:
-
-```sh
-npx @vaic/lisa-cli dev --open
-```
-
-Always write the full name, `npx @vaic/lisa-cli`. Plain `npx lisa` is a different package.
-
-## From your machine to LISA
-
-| Step | Who | How |
-|---|---|---|
-| Create the app and a developer key | a person of your team | in LISA |
-| Check the app | you | `npx @vaic/lisa-cli check` |
-| Save it as a draft | you | `npx @vaic/lisa-cli publish` |
-| Send the draft to review | a person of your team | in LISA |
-
-The command needs two values in your terminal:
-
-| Variable | What it is |
-|---|---|
-| `LISA_URL` | `https://preview.app.lisa.aicompany.at` for the sandbox, `https://app.lisa.aicompany.at` for production |
-| `LISA_DEVELOPER_KEY` | your developer key, `lisa_dk_…` |
-
-The command writes no key to a file. Put no key into a file that you commit.
-
-## What an app is made of
-
-| Part | Where it lives | Written with |
-|---|---|---|
-| Actions | your server | `defineAction` |
-| Cards | built by the command, shown by LISA | `defineCard` and the elements of `@vaic/lisa-sdk/ui` |
-| The description of your app | `lisa.config.mjs` | plain JavaScript |
-
-Your server can speak plain HTTPS or be an MCP server. To start from an MCP server you already have:
-
-```sh
-npx @vaic/lisa-cli init my-app --from-mcp https://mcp.example.com/mcp
-```
-
-## With an AI assistant
-
-The command can set up Claude Code, Cursor or Codex to work on your app:
-
-```sh
-npm install -g @vaic/lisa-cli
-lisa assistant claude
-```
-
-It writes instructions for the assistant and an entry for the MCP server `lisa mcp`. Through it the
-assistant can write a project and Actions, check and build your app, save the draft, read your app's
-numbers and search the documentation. It takes no key as input: keys come from your environment. It
-cannot create an app and cannot send a version to review.
-
-Use `cursor`, `codex` or `all` in place of `claude`.
-
-## Documentation
-
-The full documentation ships inside the command's package and matches the version you installed:
+Claude Code:
 
 ```
-node_modules/@vaic/lisa-cli/docs/partner-developer/
+/plugin install lisa --marketplace The-Vienna-AI-Company/lisa-ai-toolkit
 ```
 
-| Document | What it covers |
-|---|---|
-| `quickstart.md` | from an empty folder to a saved draft |
-| `guides/write-an-action.md` | an Action, its input, its answers |
-| `guides/add-a-card.md` | a card for an Action |
-| `guides/connect-an-mcp-server.md` | an app on top of your MCP server |
-| `guides/signature-and-keys.md` | how your server knows a call comes from LISA |
-| `guides/send-for-review.md` | check, draft, review |
-| `reference/` | every command, function, element and error |
+Any other assistant: copy the folder `skills/` into the place your assistant reads skills from.
+
+## Skills
+
+- [`lisa-sdk`](skills/lisa-sdk/SKILL.md): how to write the app. Actions, answers, the server, cards
+  and every card element, with the full reference of `@vaic/lisa-sdk`.
+- [`lisa-cli`](skills/lisa-cli/SKILL.md): how to build and send it. Every command, the manifest,
+  the check, the draft and the review, with the full reference of `@vaic/lisa-cli`.
+
+The plugin also connects the MCP server `lisa mcp`, so the assistant can check your app and save the
+draft itself. Keys come from your environment, never from the chat.
+
+## Use
+
+In an empty folder, ask your assistant:
+
+> Start a LISA app that looks up the stock of a spare part.
+
+It runs `npx @vaic/lisa-cli init`, writes the Action and its card, and checks the app. You look at
+the cards with `npx @vaic/lisa-cli dev --open`.
+
+Write the full name, `npx @vaic/lisa-cli`. Plain `npx lisa` is a different package.
+
+## Requirements
+
+Node 20.12 or later.
 
 ## Versions
 
-The packages are at `0.0.x`: early versions for the first partners. Names and behaviour may still
-change between versions; each release says what changed.
+The packages are at `0.0.x`. Names and behaviour may change between versions.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Notices for third-party parts are in each package:
-`THIRD-PARTY-NOTICES.md`.
+[MIT](LICENSE)

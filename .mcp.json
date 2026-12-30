@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lisa": {
+      "command": "npx",
+      "args": ["-y", "@vaic/lisa-cli", "mcp"]
+    }
+  }
+}

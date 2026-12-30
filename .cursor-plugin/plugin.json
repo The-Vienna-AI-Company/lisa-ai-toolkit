@@ -1,0 +1,19 @@
+{
+  "name": "lisa",
+  "description": "Skills that teach an AI assistant to build apps for LISA with @vaic/lisa-sdk and @vaic/lisa-cli: Actions, cards, the manifest, checks and drafts.",
+  "version": "0.0.2",
+  "author": {
+    "name": "The Vienna AI Company"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/The-Vienna-AI-Company/lisa-ai-toolkit",
+  "repository": "https://github.com/The-Vienna-AI-Company/lisa-ai-toolkit",
+  "keywords": [
+    "lisa",
+    "sdk",
+    "cli",
+    "mcp",
+    "partner-app"
+  ],
+  "mcpServers": "./.mcp.json"
+}

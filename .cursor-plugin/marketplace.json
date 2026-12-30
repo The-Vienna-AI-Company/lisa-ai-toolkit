@@ -1,0 +1,16 @@
+{
+  "name": "lisa-ai-toolkit",
+  "owner": {
+    "name": "The Vienna AI Company"
+  },
+  "metadata": {
+    "description": "Skills for building LISA apps, for Cursor"
+  },
+  "plugins": [
+    {
+      "name": "lisa",
+      "source": "./",
+      "description": "Skills that teach an AI assistant to build apps for LISA with @vaic/lisa-sdk and @vaic/lisa-cli: Actions, cards, the manifest, checks and drafts."
+    }
+  ]
+}
