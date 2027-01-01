@@ -15,10 +15,13 @@ The command comes from the package `@vaic/lisa-cli`. In a project run it as
 2. Write the Actions (skill `lisa-sdk`).
 3. Add a card: `npx @vaic/lisa-cli card <action>`, and put the printed line into the Action.
 4. Look at the views: `npx @vaic/lisa-cli dev --open`. It runs on the developer's machine and never
-   calls LISA.
+   calls LISA. It fills a view from `<action_code>.samples.json`; keep that file true to the
+   Action's schemas, because `publish` sends it to LISA.
 5. Print the manifest that would be sent: `npx @vaic/lisa-cli manifest`.
 6. Check until nothing is left: `npx @vaic/lisa-cli check`.
-7. Save the draft: `npx @vaic/lisa-cli publish`.
+7. Save the draft: `npx @vaic/lisa-cli publish`. It sends the samples with the draft and stops
+   with `sample_invalid` and a path when a sample does not fit its Action; fix the file, do not
+   delete it.
 8. A person of the developer's team sends the draft to review in LISA. A developer key cannot.
 
 A person creates the app itself in LISA; a developer key cannot.
@@ -49,7 +52,7 @@ A person creates the app itself in LISA; a developer key cannot.
 | `lisa failed-events` | lifecycle events that could not be delivered |
 | `lisa failures` | failed calls and events, grouped |
 | `lisa usage` | calls per day; --by-organization for totals per organization |
-| `lisa assistant <name>` | write the instructions and the MCP entry for claude, cursor, codex or all |
+| `lisa assistant <name>` | set up the LISA toolkit for claude, cursor, codex or all |
 | `lisa mcp` | the MCP server your assistant starts (stdio) |
 
 Exit codes: 0 success, 1 refused by LISA or by a check, 2 wrong usage or a missing setting, 130 cancelled.
@@ -60,6 +63,23 @@ Add `--json` to a command to read its result as one JSON document.
 
 The manifest is built from `lisa.config.mjs` and the Actions; it is never written by hand. Every
 field and its rule is in [references/manifest.md](references/manifest.md).
+
+## What a reviewer and a customer read
+
+Set these before a draft goes to review; none is required, and each one missing is a likely remark
+of the reviewer:
+
+- `category` in `app.provider` of `lisa.config.mjs`: one value of the list in
+  [references/manifest.md](references/manifest.md). Customers filter the catalogue by it. Without
+  it the app is listed under `other`.
+- `summary` on every Action (skill `lisa-sdk`): what a customer reads on the app's page.
+- `changes` in `release` of `lisa.config.mjs`, `{ en, de }`, at most 1,000 characters each: what
+  changed in this version, for people.
+- `<action_code>.samples.json` for every Action with a card or a page: the reviewer sees the view
+  filled with them. At most 10 samples and 30,000 bytes in a file, 1,000,000 bytes in a release.
+
+A remark of the reviewer can point at one field, for example `/summary/de` of an Action. Details:
+[references/send-for-review.md](references/send-for-review.md).
 
 ## Keys
 

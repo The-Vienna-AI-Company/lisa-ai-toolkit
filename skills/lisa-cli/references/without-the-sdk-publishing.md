@@ -85,6 +85,12 @@ The answer of a saved draft:
 | `saved` | `sha256`, `savedAt`, `savedBy` (`profileId`, `name`) of the stored draft |
 | `replaced` | the same three fields of the draft it replaced, or `null` |
 
+A draft may also carry `samples`: a list of `{ "actionCode": "stock_lookup", "content": "..." }`,
+where `content` is the text of the samples file. Leave the field out when you have none.
+`draft-read` and `release-read` answer them as `samples`. Made-up data only: LISA staff read them.
+A sample that does not fit its Action is refused when the version is sent or checked, with
+`invalid_samples`.
+
 Without `overwrite`, send `expectedSha256`: the `sha256` you started from, or `null` for none.
 
 | HTTP | `status` | When | What you do |
@@ -144,12 +150,17 @@ curl -X POST "$LISA_URL/api/partner/developer/draft-read" \
 
 | Field | Holds |
 |---|---|
-| `apps[]` | `providerCode`, `name`, `suspended`, `draft`, `newestRelease`, `nextVersion`, `send` |
+| `apps[]` | `providerCode`, `name`, `suspended`, `draft`, `draftVersion`, `installedOrganizations`, `newestRelease`, `nextVersion`, `send` |
 | `apps[].draft` | `null`, or `sha256`, `savedAt`, `savedBy` |
+| `apps[].draftVersion` | the version written in the saved draft, or `null` |
+| `apps[].installedOrganizations` | how many organizations have the app installed now, for example `2` |
 | `apps[].newestRelease` | `null`, or `releaseId`, `version`, `statusCode` |
 | `apps[].send` | `allowed`, `reasons`: what stops a send |
 | `releases` | `total`, `items[]` |
 | `releases.items[]` | `releaseId`, `providerCode`, `providerName`, `version`, `statusCode`, `registeredAt`, `failedBlockingChecks`, `warnings`, `remarks`, `mayPublish`, `mayWithdraw` |
+
+For example, an app with a saved draft of `1.1.0` that two organizations have installed answers
+`"draftVersion": "1.1.0", "installedOrganizations": 2`.
 
 `?limit=` (1 to 50, default 20) and `?offset=` page the releases. Another value is `400 bad_request`.
 

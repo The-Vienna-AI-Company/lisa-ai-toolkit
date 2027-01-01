@@ -39,7 +39,7 @@ Read:
   Example: lisa calls --outcome failed --from 2026-12-01
 
 AI assistant:
-  assistant <name>  write the instructions and the MCP entry for claude, cursor, codex or all
+  assistant <name>  set up the LISA toolkit for claude, cursor, codex or all
   mcp               the MCP server your assistant starts (stdio)
   Example: lisa assistant claude
 
@@ -73,7 +73,9 @@ lisa apps
 
 ```text
 lisa assistant <claude|cursor|codex|all>
-Writes the instructions for your AI assistant and the MCP entry into this project. No key is written.
+Sets up the LISA toolkit for your AI assistant in this project. No key is written.
+claude: turns its plugin on in .claude/settings.json. cursor, codex: downloads its skills
+into .agents/skills; cursor also gets the MCP entry.
   --overwrite       replace a file of this command that differs
   --project <code>  run in a project of the list (lisa projects), from any folder
   --json            one JSON document, on stdout on success, on stderr otherwise

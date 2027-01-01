@@ -134,8 +134,9 @@ answered with the JSON-RPC error. Throws at once when the app has no
 environment with transport `mcp`, the provider code is empty, a key is
 unusable or two Actions have the same tool name.
 
-For an app with sign-in: `acceptsAccessToken` answers 401 to the handshake,
-which is where LISA refreshes a token over MCP.
+For an app with sign-in: the account token is checked at the handshake.
+`acceptsAccessToken` answers 401 to `initialize`, which is where LISA
+refreshes a token over MCP, and LISA sends no call without a token.
 
 Example:
 
@@ -334,9 +335,10 @@ only when you are certain that nothing was applied, and `details.userMessage`
 for a text the person may see.
 
 `auth_expired`: over HTTPS it is answered with HTTP 401, so LISA refreshes the
-account token; say `effect: "none"` to have the call sent again. Over MCP LISA
-does not refresh on the answer of a tool call. There, check the token in
-`acceptsAccessToken`, which answers 401 to the handshake.
+account token; say `effect: "none"` to have the call sent again. Over MCP the
+account token is checked at the handshake, not on a tool call:
+`acceptsAccessToken` answers 401 to `initialize`, where LISA refreshes it, and
+LISA sends no call without a token.
 
 ## IAction
 
@@ -646,7 +648,9 @@ export interface IHandlerOptions {
   /**
    * For an app where every Action needs the account: an Action call without a
    * token is `auth_expired` and `run` is not called. Only Action calls are held
-   * to it: not events and not the other MCP messages.
+   * to it: not events and not the other MCP messages. Over MCP the account token
+   * is checked at the handshake: `acceptsAccessToken` answers 401 to
+   * `initialize`, and LISA sends no call without a token.
    */
   requiresAccessToken?: boolean;
   /**
@@ -662,6 +666,15 @@ export interface IHandlerOptions {
    * throws is dropped.
    */
   onError?: (error: unknown, source: TErrorSource) => void;
+  /**
+   * Called when a request is refused for its signature headers, its signature,
+   * its environment or its size, so you can log why. Not called for an answer of
+   * an Action or for a rejected account token. What it throws is dropped.
+   *
+   * @example
+   * onRefusedRequest: ({ reason, path }) => console.warn("refused", reason, path),
+   */
+  onRefusedRequest?: (refusal: IRefusedRequest) => void | Promise<void>;
 }
 ```
 
@@ -1041,6 +1054,7 @@ export interface IPartnerManifest {
     name: ILocalizedLabel;
     description: ILocalizedLabel;
     modelDescription: ILocalizedLabel;
+    category?: TAppCategory;
     logo: IManifestPicture;
     screenshots?: IManifestScreenshot[];
     instructions?: ILocalizedLabel;
@@ -1049,7 +1063,7 @@ export interface IPartnerManifest {
     setupUrl?: string;
     screen?: IManifestScreen;
   };
-  release: { version: string };
+  release: { version: string; changes?: ILocalizedLabel };
   hosting: { mode: "partner_hosted" };
   environments: Partial<Record<TEnvironment, IManifestEndpoint>> & {
     sandbox: IManifestEndpoint;
@@ -1078,6 +1092,20 @@ export interface IProviderDescription
 The `provider` of the manifest. The `lisa` command fills `logo` and
 `screenshots` from the files the config names; without the command you write
 them yourself.
+
+## IRefusedRequest
+
+Kind: interface.
+
+```ts
+export interface IRefusedRequest {
+  reason: TRefusedRequestReason;
+  /** The path of the request's URL. */
+  path: string;
+}
+```
+
+What `onRefusedRequest` is told: never the body, a header or a key.
 
 ## IScreenshotFile
 
@@ -1268,6 +1296,34 @@ if (!read.ok) {
   return read.response;
 }
 ```
+
+## REFUSED_REQUEST_REASONS
+
+Kind: function or value.
+
+```ts
+export const REFUSED_REQUEST_REASONS = [
+  ...SIGNATURE_HEADER_FAULTS,
+  "bad_signature",
+  "other_environment",
+  "too_large",
+] as const;
+
+export const CONTENT_LENGTH_HEADER = "content-length";
+export const HOST_HEADER = "host";
+
+export const SERVER_REPLIES = {
+  ok: HTTP_STATUS.ok,
+  bad_request: HTTP_STATUS.badRequest,
+  not_found: HTTP_STATUS.notFound,
+  not_handled: HTTP_STATUS.notFound,
+  method_not_allowed: HTTP_STATUS.methodNotAllowed,
+  too_large: HTTP_STATUS.payloadTooLarge,
+  failed: HTTP_STATUS.internalError,
+} as const;
+```
+
+Why a handler refused a request before any of your code ran for it.
 
 ## TActionAnswer
 
@@ -1461,6 +1517,18 @@ Example:
 ```ts
 export const handler = toLambdaHandler(createRequestHandler(options));
 ```
+
+## TRefusedRequestReason
+
+Kind: type.
+
+```ts
+export type TRefusedRequestReason = (typeof REFUSED_REQUEST_REASONS)[number];
+```
+
+`missing_headers`, `unknown_key`, `stale_timestamp` (more than 5 minutes off),
+`bad_signature` (also a wrong provider code), `other_environment` (the message
+names another environment than the key's) or `too_large`.
 
 ## TRequestHandler
 

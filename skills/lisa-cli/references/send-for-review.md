@@ -75,3 +75,33 @@ send it with `curl`, see [without the SDK](without-the-sdk-publishing.md).
 
 The states of a release are in
 the registry page.
+
+## What changed
+
+Say what is new beside the version:
+
+```js
+release: {
+  version: "1.1.0",
+  changes: { en: "Orders can be tracked.", de: "Bestellungen sind verfolgbar." },
+},
+```
+
+At most 1,000 characters per language. Customers see it with the version.
+
+## Samples go with the release
+
+`npx @vaic/lisa-cli publish` sends each `<action_code>.samples.json` it finds: beside the card or
+page source of the Action, else in the views folder, else in the folder of the config. LISA staff
+and your team read them. **Use made-up data only, never data of a real person.**
+
+The command checks them first and lists each problem as `sample_invalid` with its path, for example
+`/stock_lookup/samples/0/input/partNumber`. A file holds at most 10 samples and 30,000 bytes; all
+files together at most 1,000,000 bytes.
+
+## Remarks on one field
+
+A remark of the reviewer names an item (an Action, a setting, a notification kind and so on) and,
+when it is about one field, `fieldPath`: the path inside that item, in the form of the paths of
+`invalid_manifest`. For the Action `order_part`, `fieldPath: "/summary/de"` is the German summary
+of that Action. `fieldPath` is `null` when the remark is about the whole item.

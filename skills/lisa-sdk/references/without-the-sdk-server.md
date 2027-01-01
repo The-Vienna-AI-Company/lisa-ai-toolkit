@@ -269,7 +269,10 @@ export const createLisaServer = ({ keys, providerCode }) =>
 
 ```json
 {
-  "installationId": "installation-1"
+  "installationId": "installation-1",
+  "scopes": [
+    "job_results"
+  ]
 }
 ```
 
@@ -310,7 +313,7 @@ const postToLisa = async (url, { bearer, body }) => {
 export const completeJob = async (job, { lisaUrl, appKey, output }) => {
   const { token } = await postToLisa(`${lisaUrl}/api/partner/token`, {
     bearer: appKey,
-    body: { installationId: job.installationId },
+    body: { installationId: job.installationId, scopes: ["job_results"] },
   });
   return postToLisa(`${lisaUrl}/api/partner/events`, {
     bearer: token,

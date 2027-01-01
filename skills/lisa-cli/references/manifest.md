@@ -12,6 +12,7 @@ Every field of the manifest, from the manifest schema of the contract. Rules tha
 | `provider.name` | [localizedLabel](#localizedlabel) | yes |  |  |
 | `provider.description` | [localizedText](#localizedtext) | yes |  |  |
 | `provider.modelDescription` | [localizedModelDescription](#localizedmodeldescription) | yes |  |  |
+| `provider.category` | `"sales_crm"`, `"marketing_content"`, `"customer_service"`, `"workshop_service"`, `"vehicles_inventory"`, `"finance_accounting"`, `"hr_team"`, `"documents_data"`, `"other"` | no |  | What the app is mainly for. LISA's catalogue filters by it. Absent: other. |
 | `provider.logo` | [picture](#picture) | yes |  |  |
 | `provider.screenshots` | list of [screenshot](#screenshot) | no | maxItems `5` |  |
 | `provider.instructions` | [localizedInstructions](#localizedinstructions) | no |  |  |
@@ -26,6 +27,7 @@ Every field of the manifest, from the manifest schema of the contract. Rules tha
 | `provider.screen.requiresPersonalConnection` | boolean | no |  |  |
 | `release` | object | yes |  |  |
 | `release.version` | string | yes | maxLength `64`, pattern `"^(0\|[1-9][0-9]*)\\.(0\|[1-9][0-9]*)\\.(0\|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"` |  |
+| `release.changes` | [localizedChanges](#localizedchanges) | no |  | What changed in this version, for people. |
 | `hosting` | object | yes |  |  |
 | `hosting.mode` | `"partner_hosted"` | yes |  |  |
 | `environments` | object | yes |  |  |
@@ -48,6 +50,7 @@ Type: object.
 | --- | --- | --- | --- | --- |
 | `code` | [localCode](#localcode) | yes |  |  |
 | `name` | [localizedLabel](#localizedlabel) | yes |  |  |
+| `summary` | [localizedSummary](#localizedsummary) | no |  | A short description of the Action for people. |
 | `description` | string | yes | minLength `1`, maxLength `1024` |  |
 | `kind` | `"read"`, `"mutation"` | yes |  |  |
 | `type` | `"read"`, `"change"`, `"critical"` | yes |  | What the Action does to data: read changes nothing, change alters data that can usually be corrected, critical is money, irreversible or a message to a customer. A read Action has type read; a mutation has change or critical. |
@@ -179,6 +182,15 @@ Type: object.
 
 Type: string. maxLength `30`, pattern `"^[a-z][a-z0-9]*(_[a-z0-9]+)*$"`.
 
+### localizedChanges
+
+Type: object.
+
+| Field | Type | Required | Limits | Description |
+| --- | --- | --- | --- | --- |
+| `en` | string | yes | minLength `1`, maxLength `1000` |  |
+| `de` | string | yes | minLength `1`, maxLength `1000` |  |
+
 ### localizedInstructions
 
 Type: object.
@@ -205,6 +217,15 @@ Type: object.
 | --- | --- | --- | --- | --- |
 | `en` | string | yes | minLength `1`, maxLength `1000` |  |
 | `de` | string | yes | minLength `1`, maxLength `1000` |  |
+
+### localizedSummary
+
+Type: object.
+
+| Field | Type | Required | Limits | Description |
+| --- | --- | --- | --- | --- |
+| `en` | string | yes | minLength `1`, maxLength `240` |  |
+| `de` | string | yes | minLength `1`, maxLength `240` |  |
 
 ### localizedText
 

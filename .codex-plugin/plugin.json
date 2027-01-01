@@ -1,7 +1,7 @@
 {
   "name": "lisa",
   "description": "Skills that teach an AI assistant to build apps for LISA with @vaic/lisa-sdk and @vaic/lisa-cli: Actions, cards, the manifest, checks and drafts.",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "author": {
     "name": "The Vienna AI Company"
   },

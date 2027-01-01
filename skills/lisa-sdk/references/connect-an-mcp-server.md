@@ -55,7 +55,7 @@ import {
   ok,
   type TEnvironment,
   toLambdaHandler,
-} from "../src/index";
+} from "@vaic/lisa-sdk";
 
 const env = (name: string): string => {
   const configured = process.env[name];

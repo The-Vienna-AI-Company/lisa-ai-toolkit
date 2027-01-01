@@ -12,7 +12,7 @@ description: Write the code of a LISA partner app with the @vaic/lisa-sdk packag
 - LISA calls the server over HTTPS or MCP and signs every call.
 - A card is the app's own view in the chat: before a change (confirmation) or for an answer
   (result).
-- `lisa.config.mjs` (or `.js`, `.ts`) names the app, its Actions and its logo.
+- `lisa.config.mjs` (or `.js`, `.ts`) names the app, its category, its Actions and its logo.
 
 ## An Action
 
@@ -58,6 +58,9 @@ export const stockLookup = defineAction({
 - Every string in an answer schema needs `maxLength`, every list `maxItems`.
 - `additionalProperties: false` in `inputSchema`.
 - `name` and every text a person sees is `{ en, de }`.
+- `description` is the text for the model. `summary` (`{ en, de }`, at most 240 characters each)
+  is what a customer reads on the app's page; a customer never sees `description`. Give every
+  Action both.
 
 ## Answers
 
@@ -123,6 +126,7 @@ export const handle = createRequestHandler({
 | `ok` | A successful answer. `output` is for the model and must match `outputSchema`. `extras.display` is for the screen only, `extras.attachments` are links to files the person opens, `extras.modelFiles` are files the model reads. `modelFiles` of an Action that does not declare `answersWithModelFiles` do not reach the model: over HTTPS LISA drops them, over MCP the SDK leaves them out of the result. Throws a `TypeError` for `attachments` with an `output` that is not an object. |
 | `readRevocationRequest` | Reads a request to your revocation address and checks the client. Returns the token to revoke, or the response to send back: `invalid_client` or `invalid_request` (no `token`, or a body over 16 KiB). Throws as `readTokenRequest` does. |
 | `readTokenRequest` | Reads a request to your token address and checks the client (`client_id`, and `client_secret` unless you give `null`). Returns the grant, or the response to send back: `invalid_client`, `unsupported_grant_type` or `invalid_request` (also for a body over 16 KiB, which is not read to the end). Looking up the code or the refresh token, and checking the redirect address and the verifier against what you stored, stays yours. Throws for an empty `clientId` and an empty or `undefined` `clientSecret`, before anything of the request is read. |
+| `REFUSED_REQUEST_REASONS` | Why a handler refused a request before any of your code ran for it. |
 | `tokenResponse` | The answer of your token address with the tokens you issued. Throws for tokens LISA would refuse: longer than 4,096 characters, or an access token that lives less than 120 seconds. |
 | `toLambdaHandler` | Runs a `Request` to `Response` handler behind an AWS Lambda HTTP event, payload 2.0 or 1.0. `serveRequest` is the handler from `createRequestHandler` or `createMcpHandler`; the result is the function Lambda calls. An event that is not an HTTP request, or one that cannot be turned into a `Request`, is answered 400. |
 | `verifyPkce` | Whether `codeVerifier` of the code exchange belongs to the `codeChallenge` of the sign-in. Compared in constant time. `false` also for a verifier that is not 43 to 128 allowed characters; answer `invalid_grant` then. |

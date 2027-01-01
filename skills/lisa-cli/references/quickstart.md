@@ -21,7 +21,7 @@ You need Node 20.12 or later, and a person of your team who can create the app a
    npm install --save-dev @vaic/lisa-cli
    ```
 
-   `npm install -g @vaic/lisa-cli` gives `lisa` everywhere; rely on the copy of your project.
+   `npx @vaic/lisa-cli` runs the command, with the copy of your project once it is installed.
 
    npm may warn that `esbuild`, which the command uses, has an install script. You need not approve
    it: the command takes `esbuild`'s program from its platform package.

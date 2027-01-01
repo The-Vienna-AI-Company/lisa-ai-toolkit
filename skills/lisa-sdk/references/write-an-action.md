@@ -206,3 +206,30 @@ export default {
 ```
 
 A `.ts` config needs Node 22.18, or 23.6 or later.
+
+## Category and summary
+
+Give your app a `category` in `app.provider` and each Action a `summary`. Customers filter the
+catalogue by category. They read the summary on your app's page; `description` stays the text for
+the model.
+
+```js
+defineAction({
+  code: "stock_lookup",
+  summary: { en: "Looks up a part in stock.", de: "Sucht ein Teil im Lager." },
+});
+```
+
+The fragment shows only the new property. A summary has at most 240 characters per language.
+
+| Category | Apps that belong there |
+|---|---|
+| `sales_crm` | Sales and customer relationship management |
+| `marketing_content` | Marketing and content |
+| `customer_service` | Customer service and support |
+| `workshop_service` | Workshop and service |
+| `vehicles_inventory` | Vehicles, stock and inventory |
+| `finance_accounting` | Finance and accounting |
+| `hr_team` | People and team |
+| `documents_data` | Documents and data |
+| `other` | Everything else; also the meaning of a manifest without the field |
